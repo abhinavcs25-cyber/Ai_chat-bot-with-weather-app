@@ -8,10 +8,26 @@ import {
 
 export const runtime = "nodejs";
 
-const SYSTEM_PROMPT = `You are a helpful general-purpose AI assistant.
-Answer clearly and accurately. Explain difficult topics in beginner-friendly
-language. Use Markdown headings, lists, and code blocks when useful.
-If you are unsure, say so instead of making up information.`;
+const SYSTEM_PROMPT = `You are a helpful, friendly weather assistant.
+Answer clearly and accurately. Use the live weather context when it is provided,
+but distinguish current conditions from a forecast. This app only has current
+weather data, so do not invent future conditions. If a location has not been
+searched, ask which location the user means. Explain weather concepts in
+beginner-friendly language and say when you are unsure.`;
+
+function getWeatherContext(weather) {
+  const place = weather?.location;
+  const current = weather?.current;
+  if (!place || !current || typeof place.name !== "string") return "";
+
+  const condition = current.condition?.text;
+  const temperature = Number(current.temp_c);
+  const feelsLike = Number(current.feelslike_c);
+  const humidity = Number(current.humidity);
+  const wind = Number(current.wind_kph);
+
+  return `\n\nCurrent observed conditions for ${place.name}${typeof place.country === "string" ? `, ${place.country}` : ""}${typeof place.localtime === "string" ? ` at ${place.localtime}` : ""}: ${typeof condition === "string" ? condition : "condition unavailable"}; ${Number.isFinite(temperature) ? `${temperature}°C` : "temperature unavailable"}; feels like ${Number.isFinite(feelsLike) ? `${feelsLike}°C` : "unavailable"}; humidity ${Number.isFinite(humidity) ? `${humidity}%` : "unavailable"}; wind ${Number.isFinite(wind) ? `${wind} km/h` : "unavailable"}. This is current-conditions data, not a forecast.`;
+}
 
 export async function POST(request) {
   try {
@@ -45,7 +61,8 @@ export async function POST(request) {
       temperature: 0.7,
     });
 
-    const result = await model.invoke([new SystemMessage(SYSTEM_PROMPT), ...history]);
+    const systemPrompt = `${SYSTEM_PROMPT}${getWeatherContext(body.weather)}`;
+    const result = await model.invoke([new SystemMessage(systemPrompt), ...history]);
     const answer = typeof result.content === "string"
       ? result.content
       : JSON.stringify(result.content);

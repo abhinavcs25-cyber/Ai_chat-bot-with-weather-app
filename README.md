@@ -1,51 +1,44 @@
-# My AI Chatbot
+# Skycast
 
-A simple general-purpose AI chatbot built with Next.js, React, Tailwind CSS, LangChain.js, and Groq (Llama). It is not using Google Gemini.
+A weather dashboard with live current conditions from WeatherAPI.com and a weather assistant powered by Groq, built with Next.js, React, Tailwind CSS, and LangChain.js.
 
 ## Requirements
 - Node.js 18.17 or newer
+- A WeatherAPI key: https://www.weatherapi.com/
 - A Groq API key: https://console.groq.com/keys
 
-## Run in VS Code
-1. Extract this ZIP file.
-2. Open the extracted `my-ai-chatbot` folder in VS Code.
-3. Open Terminal > New Terminal.
-4. Install packages:
+## Run locally
+1. Open the project folder in VS Code.
+2. Install packages:
 
    ```bash
    npm install
    ```
 
-5. Create a file named `.env.local` in the project root (same level as `package.json`).
-6. Add your own key:
+3. Create `.env.local` beside `package.json` and add your API keys:
 
    ```env
-   GROQ_API_KEY=your_actual_groq_api_key
+   WEATHER_API_KEY=your_weatherapi_key
+   GROQ_API_KEY=your_groq_api_key
    ```
 
-7. Start the app:
+4. Start the app:
 
    ```bash
    npm run dev
    ```
 
-8. Open http://localhost:3000
+5. Open http://localhost:3000
 
 ## Features
-- General-purpose AI answers using Groq-hosted OpenAI GPT-OSS 120B
-- LangChain.js model integration
-- Conversation history sent with each request (current chat)
-- System prompt
-- Markdown response rendering
-- Loading indicator and API error messages
-- New chat button
-- Responsive Tailwind CSS interface
+- Search for a city or place and view live current conditions
+- Detect the browser's current location after permission is granted
+- Refresh current conditions manually or automatically every 10 minutes
+- Weather details include temperature, humidity, wind, UV index, and visibility
+- Weather assistant answers using the displayed current conditions
+- API keys stay on the server and are not exposed in browser requests
+- Responsive layout, loading indicators, and API error messages
 
-## GitHub security
-Do not upload `.env.local` or your real API key. The `.gitignore` file excludes it. You may upload `.env.example`.
+The assistant uses current conditions, not forecast data. Do not upload `.env.local` or real API keys; `.env.local` is excluded by `.gitignore`.
 
-## Main files
-- `app/page.js` - chatbot interface and conversation state
-- `app/api/chat/route.js` - secure server-side LangChain API route
-- `app/globals.css` - styles
-- `app/layout.js` - root layout and page metadata
+Location detection requires browser permission and a secure context (HTTPS, or localhost during development). If permission is denied, use the city search instead.

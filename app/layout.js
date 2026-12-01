@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "My AI Chatbot",
-  description: "A general-purpose chatbot built with LangChain.js and Groq.",
+  title: "Skycast | Weather & Assistant",
+  description: "Current weather conditions and a helpful weather assistant.",
 };
 
 export default function RootLayout({ children }) {
